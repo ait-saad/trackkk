@@ -1,0 +1,65 @@
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #90e0ef, #00b4d8);
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+h1 {
+  color: #0077b6;
+  margin-bottom: 20px;
+}
+
+#habit-title {
+  color: #023e8a;
+  margin-bottom: 30px;
+  font-size: 1.4em;
+}
+
+#rating-cards {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card {
+  background: #caf0f8;
+  color: #03045e;
+  padding: 15px 25px;
+  border-radius: 12px;
+  font-size: 1.3em;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: bold;
+}
+
+.card:hover {
+  background: #48cae4;
+  color: white;
+  transform: scale(1.1);
+}
+
+#progress {
+  margin-top: 20px;
+  color: #0096c7;
+}
+
+#message {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #007f5f;
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Progress Tracker</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 40%, rgba(120, 119, 198, 0.2), transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2), transparent 50%),
+                  radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.2), transparent 50%);
+      z-index: -1;
+    }
+    
+    body.blue-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    body.green-bg {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15),
+                  0 0 0 1px rgba(255,255,255,0.2);
+      padding: 50px;
+      width: 450px;
+      max-width: 90vw;
+      text-align: center;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    
+    .container:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.2),
+                  0 0 0 1px rgba(255,255,255,0.3);
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      background: linear-gradient(45deg, #667eea, #764ba2, #f093fb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .habit-card {
+      margin: 30px 0;
+      padding: 35px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      color: white;
+      font-weight: 700;
+      font-size: 1.4rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      transform: translateY(0) scale(1);
+      position: relative;
+      backdrop-filter: blur(10px);
+    }
+    
+    .habit-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .rating-options {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .rating-btn {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border: none;
+      border-radius: 20px;
+      padding: 18px 25px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #1e293b;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1),
+                  inset 0 1px 0 rgba(255,255,255,0.8),
+                  inset 0 -1px 0 rgba(0,0,0,0.1);
+      min-width: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .rating-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: radial-gradient(circle, rgba(102, 126, 234, 0.3), transparent);
+      transition: all 0.3s ease;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+    
+    .rating-btn:hover::before {
+      width: 200px;
+      height: 200px;
+    }
+
+    .rating-btn:hover {
+      background: linear-gradient(145deg, #667eea, #764ba2);
+      color: white;
+      transform: scale(1.15) translateY(-3px);
+      box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4),
+                  inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    
+    .rating-btn:active {
+      transform: scale(1.05) translateY(-1px);
+      transition: all 0.1s ease;
+    }
+    
+    .preview-container {
+      display: none;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-top: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .preview-title {
+      font-size: 1.8rem;
+      color: #1e293b;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    
+    .preview-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .preview-item:last-child {
+      border-bottom: none;
+    }
+    
+    .preview-habit {
+      font-weight: 600;
+      color: #374151;
+    }
+    
+    .preview-rating {
+      background: #3b82f6;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+      justify-content: center;
+    }
+    
+    .btn-primary, .btn-secondary {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+      background: #16a34a;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #15803d;
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+
+    #success-message {
+      display: none;
+      font-size: 24px;
+      background: linear-gradient(45deg, #10b981, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+      margin-top: 40px;
+      padding: 20px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      background-color: rgba(16, 185, 129, 0.1);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="habit-name">Let's start your daily rating 🌅</h2>
+    <div id="habit-card" class="habit-card"></div>
+    <div class="rating-options" id="rating-options"></div>
+    
+    <div id="preview-container" class="preview-container">
+      <h3 class="preview-title">📊 Review Your Ratings</h3>
+      <div id="preview-list"></div>
+      <div class="action-buttons">
+        <button class="btn-secondary" onclick="goBack()">🔙 Go Back</button>
+        <button class="btn-primary" onclick="submitRatings()">✅ Submit</button>
+      </div>
+    </div>
+    
+    <p id="success-message">✅ All ratings saved! Great job!</p>
+  </div>
+
+  <script>
+    const habits = {{ habits|tojson }};
+
+    const colors = ["#3b82f6", "#16a34a"]; // blue / green alternating
+    let current = 0;
+    const results = {};
+
+    const habitCard = document.getElementById("habit-card");
+    const habitName = document.getElementById("habit-name");
+    const ratingOptions = document.getElementById("rating-options");
+    const successMessage = document.getElementById("success-message");
+
+    function showHabit(index) {
+      const color = colors[index % 2]; // alternate colors
+      habitCard.style.background = color;
+      habitName.textContent = habits[index];
+      ratingOptions.innerHTML = "";
+
+      // Change body background alternating between blue and green
+      document.body.className = index % 2 === 0 ? 'blue-bg' : 'green-bg';
+
+      for (let i = 0; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        btn.className = "rating-btn";
+        btn.onclick = () => rateHabit(habits[index], i);
+        ratingOptions.appendChild(btn);
+      }
+    }
+
+function rateHabit(name, value) {
+  results[name] = value;
+  current++;
+  if (current < habits.length) {
+    showHabit(current);
+  } else {
+    showPreview();
+  }
+}
+
+function showPreview() {
+  habitCard.style.display = "none";
+  ratingOptions.style.display = "none";
+  habitName.textContent = "📊 Review Your Daily Ratings";
+  
+  const previewContainer = document.getElementById("preview-container");
+  const previewList = document.getElementById("preview-list");
+  
+  previewList.innerHTML = "";
+  
+  // Create preview items
+  habits.forEach(habit => {
+    const rating = results[habit];
+    const previewItem = document.createElement("div");
+    previewItem.className = "preview-item";
+    
+    const habitSpan = document.createElement("span");
+    habitSpan.className = "preview-habit";
+    habitSpan.textContent = habit;
+    
+    const ratingSpan = document.createElement("span");
+    ratingSpan.className = "preview-rating";
+    ratingSpan.textContent = rating + "/5";
+    
+    // Color code ratings
+    if (rating >= 4) ratingSpan.style.background = "#16a34a"; // Green
+    else if (rating >= 2) ratingSpan.style.background = "#f59e0b"; // Orange
+    else ratingSpan.style.background = "#ef4444"; // Red
+    
+    previewItem.appendChild(habitSpan);
+    previewItem.appendChild(ratingSpan);
+    previewList.appendChild(previewItem);
+  });
+  
+  previewContainer.style.display = "block";
+}
+
+function goBack() {
+  current = habits.length - 1;
+  results = Object.fromEntries(Object.entries(results).slice(0, -1));
+  document.getElementById("preview-container").style.display = "none";
+  showHabit(current);
+}
+
+function submitRatings() {
+  document.getElementById("preview-container").style.display = "none";
+  habitName.style.display = "none";
+  successMessage.style.display = "block";
+  successMessage.textContent = "⏳ Saving your progress...";
+
+  // Envoyer les résultats au backend Flask
+  fetch("/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ratings: results })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log(data.message);
+    successMessage.textContent = data.message;
+  })
+  .catch(err => {
+    console.error(err);
+    successMessage.textContent = "❌ Error saving data. Please try again.";
+    successMessage.style.color = "#ef4444";
+  });
+}
+
+    showHabit(current);
+  </script>
+</body>
+</html>
